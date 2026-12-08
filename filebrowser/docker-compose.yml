@@ -46,6 +46,35 @@ services:
     volumes:
       - ./couchdb/data:/opt/couchdb/data
       - ./couchdb/local.ini:/opt/couchdb/etc/local.d/local.ini
+###############################################
+# Obsidian Notes
+###############################################
+  obsidian:
+    image: lscr.io/linuxserver/obsidian:latest
+    container_name: obsidian
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Los_Angeles
+      - TITLE=Obsidian
+      # Optional basic auth layer if accessed directly over LAN without Cloudflare Access:
+      # - CUSTOM_USER=admin
+      # - PASSWORD=your_strong_password
+    volumes:
+      # Local SSD: Electron app state, Chromium cache, and plugin databases
+      - ./config:/config
+      # QNAP NFS: Plaintext Markdown vault files
+      - /mnt/pve/nas_files/obsidian_vault:/vaults
+    ports:
+      # Port 3000 is HTTP (used for internal reverse proxy / Cloudflare Tunnel)
+      # Port 3001 is HTTPS (self-signed, required for direct LAN WebCodecs/clipboard access)
+      - "3000:3000"
+      - "3001:3001"
+    shm_size: "1gb"
+    networks:
+      - default
+      - cftunnel
+    restart: unless-stopped
 
 #################################################
 # Cloudflared
