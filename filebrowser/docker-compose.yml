@@ -60,9 +60,11 @@ services:
       # Optional basic auth layer if accessed directly over LAN without Cloudflare Access:
       # - CUSTOM_USER=admin
       # - PASSWORD=your_strong_password
+      - PATH=/config/.node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     volumes:
       # Local SSD: Electron app state, Chromium cache, and plugin databases
       - ./config:/config
+      - ./custom-cont-init.d:/custom-cont-init.d:ro
       # QNAP NFS: Plaintext Markdown vault files
       - /mnt/pve/nas_files/obsidian_vault:/vaults
     ports:
